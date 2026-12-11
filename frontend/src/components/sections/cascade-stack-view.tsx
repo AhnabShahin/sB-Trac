@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
@@ -194,20 +195,39 @@ function CascadeSlide({
               ) : null}
             </div>
 
-            {clamped ? (
-              <button
-                type="button"
-                onClick={() => setModalOpen(true)}
-                data-cursor-interactive
-                className="group mt-5 inline-flex w-fit items-center gap-2 rounded-[4px] border border-teal-dark/40 px-6 py-3 text-sm font-medium text-teal-dark transition-all hover:border-teal-dark hover:bg-teal-dark/10"
-              >
-                Learn more
-                <ArrowUpRightIcon
-                  width={16}
-                  height={16}
-                  className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                />
-              </button>
+            {clamped || slide.cta?.label ? (
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                {clamped ? (
+                  <button
+                    type="button"
+                    onClick={() => setModalOpen(true)}
+                    data-cursor-interactive
+                    className="group inline-flex w-fit items-center gap-2 rounded-[4px] border border-teal-dark/40 px-6 py-3 text-sm font-medium text-teal-dark transition-all hover:border-teal-dark hover:bg-teal-dark/10"
+                  >
+                    {slide.moreLabel || "Learn more"}
+                    <ArrowUpRightIcon
+                      width={16}
+                      height={16}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </button>
+                ) : null}
+
+                {slide.cta?.label ? (
+                  <Link
+                    href={slide.cta.href || "#"}
+                    data-cursor-interactive
+                    className="group inline-flex w-fit items-center gap-2 rounded-[4px] border border-teal-dark/40 px-6 py-3 text-sm font-medium text-teal-dark transition-all hover:border-teal-dark hover:bg-teal-dark/10"
+                  >
+                    {slide.cta.label}
+                    <ArrowUpRightIcon
+                      width={16}
+                      height={16}
+                      className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                    />
+                  </Link>
+                ) : null}
+              </div>
             ) : null}
           </Reveal>
         </div>

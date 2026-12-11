@@ -97,6 +97,14 @@ export interface CascadeSlideContent {
   items?: CascadeListItem[];
   /** "list" = inline checklist (What Makes Us Different); "stats" = tile grid, for the closing Achievements slide. */
   itemsVariant?: "list" | "stats";
+  /** Label for the "read the rest" button shown when the description/items
+   * overflow the panel's fixed height. Defaults to "Learn more" when unset. */
+  moreLabel?: string;
+  /** Optional link button shown on the slide (e.g. "Take a Tour of Products
+   * & Services" → /products-services). Unlike `moreLabel`'s button, this
+   * always shows when set — it isn't gated on the text being clamped, since
+   * it navigates elsewhere rather than opening the slide's own detail modal. */
+  cta?: { label: string; href: string };
 }
 
 export interface CascadeContent {

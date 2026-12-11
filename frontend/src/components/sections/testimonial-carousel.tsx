@@ -64,7 +64,24 @@ export function TestimonialCarousel({
     const ro = new ResizeObserver((entries) => apply(entries[0].contentRect.width));
     ro.observe(el);
     apply(el.getBoundingClientRect().width);
-    return () => ro.disconnect();
+
+    // The track stays at `opacity: 0` until `w` is measured, so the cards
+    // never flash at the wrong size — but that also means a long-idle tab
+    // (backgrounded, laptop slept) coming back to a `w` the browser never
+    // got around to reporting (ResizeObserver only fires on an actual size
+    // change) leaves the whole carousel blank, arrows included, with nothing
+    // left to trigger a re-measure. Re-check on return so it can't get stuck.
+    const onVisibility = () => {
+      if (document.visibilityState === "visible") apply(el.getBoundingClientRect().width);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("focus", onVisibility);
+
+    return () => {
+      ro.disconnect();
+      document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("focus", onVisibility);
+    };
   }, []);
 
   const { gutter, cardW, cardH, step } = metricsFor(w || 1024);

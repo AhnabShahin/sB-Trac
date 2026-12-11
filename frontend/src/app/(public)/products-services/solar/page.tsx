@@ -10,7 +10,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { StaggerGroup } from "@/components/ui/stagger-group";
 import { SiteFooter } from "@/components/sections/site-footer";
 import { SERVICE_ICON_COMPONENTS } from "@/lib/service-icons";
-import { iconChip } from "@/lib/color";
+import { contrastText, iconChip } from "@/lib/color";
 
 export const metadata: Metadata = {
   title: "Solar Power Solutions | B-Trac Engineering Ltd.",
@@ -168,8 +168,8 @@ export default async function SolarPage() {
                     <div className="flex flex-wrap items-center gap-3">
                       {system.tag ? (
                         <span
-                          className="rounded-[4px] px-2.5 py-1 text-[13px] font-bold tracking-[0.3px]"
-                          style={{ background: iconChip(system.accentColor, 0.15), color: system.accentColor }}
+                          className="rounded-[4px] px-3 py-1.5 text-[13px] font-extrabold uppercase tracking-[0.5px] shadow-[0_3px_12px_-2px_rgba(0,0,0,0.45)]"
+                          style={{ background: system.accentColor, color: contrastText(system.accentColor) }}
                         >
                           {system.tag}
                         </span>

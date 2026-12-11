@@ -1,7 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
+import { useGSAP } from "@gsap/react";
+import { gsap, registerGsap, ScrollTrigger } from "@/lib/gsap";
 import { StaggerGroup } from "@/components/ui/stagger-group";
 import {
   ProductDetailModal,
@@ -9,8 +11,10 @@ import {
 } from "@/components/ui/product-detail-modal";
 import { lenisStore } from "@/lib/lenis-instance";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import type { ProductCategory } from "@/data/products";
+import type { ProductCategory, ProductAccent } from "@/data/products";
 import { cn } from "@/lib/utils";
+
+registerGsap();
 
 const ACCENT_TEXT = {
   blue: "text-blue-light",
@@ -42,6 +46,17 @@ const ACCENT_GLOW = {
   teal: "rgba(10,158,136,0.16)",
   purple: "rgba(124,58,237,0.16)",
   cyan: "rgba(14,165,181,0.16)",
+} as const;
+
+// A brighter variant of ACCENT_GLOW, just for the sub-category underline below
+// — that bar is the whole highlight, so it needs a glow strong enough to read
+// at a glance, not the subtle lift ACCENT_GLOW gives a hovered product card.
+const ACCENT_GLOW_STRONG = {
+  blue: "rgba(159,185,252,0.65)",
+  amber: "rgba(224,138,0,0.65)",
+  teal: "rgba(10,158,136,0.65)",
+  purple: "rgba(124,58,237,0.65)",
+  cyan: "rgba(14,165,181,0.65)",
 } as const;
 
 function SearchIcon() {
@@ -94,6 +109,72 @@ function countProducts(category: ProductCategory) {
 }
 
 /**
+ * A sub-category's heading (e.g. "WATER TREATMENT CHEMICALS") — bold,
+ * accent-coloured and glowing rather than the small muted-grey label it used
+ * to be — with an underline that draws itself in left to right beneath it.
+ * Both animate together off one timeline the moment the heading scrolls into
+ * view: the underline via `scaleX` rather than animating `width`, so it
+ * stays GPU-cheap. Its own small ScrollTrigger rather than the shared
+ * `Reveal`/`StaggerGroup` primitives: those animate opacity/position on the
+ * single element they wrap, not two siblings on one coordinated timeline.
+ */
+function SubcategoryHeading({ accent, children }: { accent: ProductAccent; children: ReactNode }) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(
+    () => {
+      const heading = rootRef.current?.querySelector<HTMLElement>("[data-heading]");
+      const bar = rootRef.current?.querySelector<HTMLElement>("[data-underline]");
+      if (!heading || !bar) return;
+
+      if (reducedMotion) {
+        gsap.set(heading, { opacity: 1, y: 0 });
+        gsap.set(bar, { scaleX: 1 });
+        return;
+      }
+
+      // One timeline, not two separate tweens: the underline starts drawing
+      // in slightly before the heading finishes rising, so the two read as
+      // one motion instead of a heading-then-bar sequence.
+      gsap
+        .timeline({
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top 88%",
+            toggleActions: "play none none none",
+          },
+        })
+        .fromTo(heading, { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: 0.5, ease: "power3.out" })
+        .fromTo(bar, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.out" }, "-=0.25");
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
+
+  return (
+    <div ref={rootRef} className="mb-6">
+      <h3
+        data-heading
+        className={cn(
+          "flex items-center gap-3 text-[clamp(17px,1.8vw,21px)] font-extrabold uppercase tracking-[1.2px]",
+          ACCENT_TEXT[accent],
+        )}
+        style={{ textShadow: `0 0 24px ${ACCENT_GLOW_STRONG[accent]}` }}
+      >
+        <span className={cn("h-5 w-[4px] rounded-full", ACCENT_BG[accent])} />
+        {children}
+      </h3>
+      <span
+        data-underline
+        aria-hidden="true"
+        className={cn("mt-3 block h-[3px] w-20 origin-left rounded-full", ACCENT_BG[accent])}
+        style={{ boxShadow: `0 0 14px 1px ${ACCENT_GLOW_STRONG[accent]}` }}
+      />
+    </div>
+  );
+}
+
+/**
  * Maps a catalogue anchor to its category: `#<categoryId>` itself, or the
  * `#<categoryId>-<subId>` form the service pages' "View products" cards use.
  * Longest category id first, so an id that prefixes another can never steal
@@ -118,7 +199,16 @@ export function ProductCatalog({ categories }: { categories: ProductCategory[] }
   const [query, setQuery] = useState("");
 
   const resultsRef = useRef<HTMLDivElement>(null);
-  const isFirstRender = useRef(true);
+  // Guards the scroll-to-results effect below against running on arrival.
+  // Holds the *values* `activeCategory`/`hashTick` had, not a one-shot
+  // "have we run yet" flag — a plain flag breaks under React Strict Mode's
+  // dev-only double-invocation of effects: the first invocation flips it
+  // off, so the second (synthetic, same values) invocation reads it as
+  // already-used and scrolls anyway, on a page that was never filtered. This
+  // is the stray scroll reported on the products-services page's first load.
+  // Comparing actual values instead means the second invocation still sees
+  // "nothing changed" and skips, exactly like the first.
+  const prevScrollDeps = useRef<{ activeCategory: string; hashTick: number } | null>(null);
   // Deep-link arrival: the service pages' "View products" cards send readers to
   // /products-services#<categoryId>-<subId>. On arrival the matching category is
   // activated first (so #scp-substation-systems opens the SCP chip, not "All"),
@@ -161,9 +251,12 @@ export function ProductCatalog({ categories }: { categories: ProductCategory[] }
   // every keystroke of the search box would yank the viewport out from under
   // someone mid-type.
   useEffect(() => {
-    // Skip the initial render — landing on the page must not scroll it.
-    if (isFirstRender.current) {
-      isFirstRender.current = false;
+    // Skip arrival — landing on the page must not scroll it — and any
+    // re-invocation where the category/hash pair hasn't actually changed
+    // (see the ref's comment above).
+    const prev = prevScrollDeps.current;
+    prevScrollDeps.current = { activeCategory, hashTick };
+    if (!prev || (prev.activeCategory === activeCategory && prev.hashTick === hashTick)) {
       return;
     }
 
@@ -195,6 +288,18 @@ export function ProductCatalog({ categories }: { categories: ProductCategory[] }
     //    reader deep inside the new list.
     settleFrame = requestAnimationFrame(() => {
       lenisStore.current?.resize();
+      // A category/search filter can shrink or grow the page a lot (45
+      // products down to 6, say). Every ScrollTrigger mounted before this —
+      // including a sub-category grid never scrolled to, still holding the
+      // trigger position computed against the old, much taller layout — is
+      // now stale. Left unrefreshed, a grid whose stale trigger now sits
+      // "already passed" by the shorter page's scroll range never fires its
+      // reveal at all and stays stuck at the reveal's starting opacity:0,
+      // however far the reader scrolls — the empty-looking filtered page
+      // this was chasing. Refreshing here, right after the resize those
+      // positions are measured against, re-syncs every trigger to the
+      // filtered layout before the scroll below ever moves.
+      ScrollTrigger.refresh();
 
       measureFrame = requestAnimationFrame(() => {
         // Land just below the sticky toolbar, which ends at the header (64px)
@@ -432,11 +537,7 @@ export function ProductCatalog({ categories }: { categories: ProductCategory[] }
                      so an anchored sub-category never lands underneath either. */
                   className="scroll-mt-[164px]"
                 >
-                  {/* Sub-category header */}
-                  <h3 className="mb-5 flex items-center gap-3 text-[13px] font-bold uppercase tracking-[2px] text-[#94A3B8]">
-                    <span className={cn("h-3.5 w-[2px] rounded-full", ACCENT_BG[category.accent])} />
-                    {sub.name}
-                  </h3>
+                  <SubcategoryHeading accent={category.accent}>{sub.name}</SubcategoryHeading>
 
                   <StaggerGroup
                     as="div"
