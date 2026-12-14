@@ -664,6 +664,7 @@ export interface ServiceProcessSectionContent {
 export interface ServiceBrandsSectionContent {
   eyebrow: string;
   heading: string;
+  /** Brand/equipment logo image URLs (managed storage, demo `/assets/…`, or external). Rendered as a scrolling logo marquee. */
   brands: string[];
 }
 

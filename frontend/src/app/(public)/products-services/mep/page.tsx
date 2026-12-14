@@ -5,6 +5,7 @@ import { getMepContent } from "@/data/pages";
 import { ServiceDetailHero } from "@/components/sections/service-detail-hero";
 import { OtherServicesGrid } from "@/components/sections/other-services-grid";
 import { ServiceSlider } from "@/components/ui/service-slider";
+import { BrandLogoMarquee } from "@/components/sections/brand-logo-marquee";
 import { Reveal } from "@/components/ui/reveal";
 import { StaggerGroup } from "@/components/ui/stagger-group";
 import { SiteFooter } from "@/components/sections/site-footer";
@@ -30,6 +31,9 @@ export default async function MepServicePage() {
   const services = content?.services;
   const slider = content?.slider;
   const brands = content?.brands;
+  // Only real logo references count: this section used to hold brand-name strings,
+  // so any legacy name-only values are ignored and the section hides until logos exist.
+  const brandLogos = (brands?.brands ?? []).map((b) => b.trim()).filter((b) => /^(https?:\/\/|\/)/.test(b));
   const otherServices = content?.otherServices;
 
   return (
@@ -218,23 +222,14 @@ export default async function MepServicePage() {
         </section>
       ) : null}
 
-      {brands && brands.brands.length > 0 ? (
-        <section className="bg-navy px-6 py-20 sm:px-12 lg:px-20">
-          <div className="mx-auto max-w-5xl text-center">
+      {brands && brandLogos.length > 0 ? (
+        <section className="overflow-hidden bg-navy px-6 py-20 sm:px-12 lg:px-20">
+          <div className="mx-auto max-w-6xl">
             <Reveal>
-              <div className="mb-3 text-[13px] font-bold uppercase tracking-[2px] text-teal">{brands.eyebrow}</div>
-              <h2 className="mb-8 font-display text-2xl font-extrabold text-white">{brands.heading}</h2>
+              <div className="mb-3 text-center text-[13px] font-bold uppercase tracking-[2px] text-teal">{brands.eyebrow}</div>
+              <h2 className="mb-10 text-center font-display text-2xl font-extrabold text-white">{brands.heading}</h2>
             </Reveal>
-            <div className="flex flex-wrap justify-center gap-3">
-              {brands.brands.map((brand) => (
-                <span
-                  key={brand}
-                  className="rounded-md border border-border bg-card px-5 py-2.5 font-display text-sm font-semibold text-white/90"
-                >
-                  {brand}
-                </span>
-              ))}
-            </div>
+            <BrandLogoMarquee logos={brandLogos} />
           </div>
         </section>
       ) : null}

@@ -119,15 +119,15 @@
             "eyebrow": "Equipment Brands",
             "heading": "Global Brands Integrated in Our MEP Systems",
             "brands": [
-                "Caterpillar (CAT)",
-                "Daikin",
-                "Wilo",
-                "Ingersoll Rand",
-                "CompAir",
-                "Trane",
-                "Kruger",
-                "TROX",
-                "Atlas Copco"
+                "/assets/logos/mep/cat.png",
+                "/assets/logos/mep/daikin.jpg",
+                "/assets/logos/mep/wilo.jpg",
+                "/assets/logos/mep/ingersoll-rand.png",
+                "/assets/logos/mep/compair.png",
+                "/assets/logos/mep/trane.webp",
+                "/assets/logos/mep/kruger.png",
+                "/assets/logos/mep/trox.jpg",
+                "/assets/logos/mep/atlas-copco.webp"
             ]
         },
         "otherServices": {

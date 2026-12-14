@@ -83,6 +83,7 @@
   --animate-marquee: marquee 30s linear infinite;
   --animate-pulse-dot: pulse-dot 2s infinite;
   --animate-ken-burns: ken-burns 24s ease-in-out infinite alternate;
+  --animate-brand-float: brand-float 3.6s ease-in-out infinite;
 
   @keyframes ken-burns {
     from {
@@ -98,6 +99,15 @@
     }
     to {
       transform: translateX(-50%);
+    }
+  }
+  @keyframes brand-float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-11px);
     }
   }
   @keyframes pulse-dot {
