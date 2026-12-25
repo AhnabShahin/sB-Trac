@@ -149,12 +149,10 @@ export default async function SolarPage() {
               {systemTypes.cards.map((system) => {
                 const Icon = SERVICE_ICON_COMPONENTS[system.icon];
                 return (
-                  <Link
+                  <div
                     key={system.title}
-                    href={system.href || "#"}
                     data-stagger-item
-                    data-cursor-interactive
-                    className="group rounded-[10px] border px-6 py-7 transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+                    className="rounded-[10px] border px-6 py-7"
                     style={{
                       borderColor: iconChip(system.accentColor, 0.35),
                       background: `linear-gradient(135deg, #161e36, ${iconChip(system.accentColor, 0.22)})`,
@@ -165,24 +163,34 @@ export default async function SolarPage() {
                     </div>
                     <h3 className="mb-2 font-display text-xl font-extrabold text-white">{system.title}</h3>
                     <p className="mb-4 text-[15px] leading-[1.65] text-[#94A3B8]">{system.description}</p>
-                    <div className="flex flex-wrap items-center gap-3">
-                      {system.tag ? (
-                        <span
-                          className="rounded-[4px] px-3 py-1.5 text-[13px] font-extrabold uppercase tracking-[0.5px] shadow-[0_3px_12px_-2px_rgba(0,0,0,0.45)]"
-                          style={{ background: system.accentColor, color: contrastText(system.accentColor) }}
-                        >
-                          {system.tag}
-                        </span>
-                      ) : null}
-                      <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-white/70 transition-transform duration-300 group-hover:translate-x-0.5">
-                        View products
-                        <span aria-hidden="true">→</span>
+                    {system.tag ? (
+                      <span
+                        className="inline-block rounded-[4px] px-3 py-1.5 text-[13px] font-extrabold uppercase tracking-[0.5px] shadow-[0_3px_12px_-2px_rgba(0,0,0,0.45)]"
+                        style={{ background: system.accentColor, color: contrastText(system.accentColor) }}
+                      >
+                        {system.tag}
                       </span>
-                    </div>
-                  </Link>
+                    ) : null}
+                  </div>
                 );
               })}
             </StaggerGroup>
+
+            <Reveal className="mt-10 flex justify-center">
+              <Link
+                href="/products-services#renewable-energy"
+                data-cursor-interactive
+                className="group inline-flex items-center gap-2 rounded-full border border-amber/40 bg-amber/10 px-7 py-3.5 text-[15px] font-semibold text-amber transition-colors hover:bg-amber/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy"
+              >
+                View all products
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </Link>
+            </Reveal>
           </div>
         </section>
       ) : null}

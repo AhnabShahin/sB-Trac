@@ -113,40 +113,49 @@ export default async function WaterTreatmentServicePage() {
             ) : null}
 
             {features && features.cards.length > 0 ? (
-              <StaggerGroup
-                as="div"
-                itemSelector="[data-stagger-item]"
-                className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
-              >
-                {features.cards.map((feature) => {
-                  const Icon = SERVICE_ICON_COMPONENTS[feature.icon];
-                  return (
-                    <Link
-                      key={feature.title}
-                      href={feature.href || "#"}
-                      data-stagger-item
-                      data-cursor-interactive
-                      className="group rounded-lg border border-border bg-card p-6 transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
-                    >
+              <>
+                <StaggerGroup
+                  as="div"
+                  itemSelector="[data-stagger-item]"
+                  className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                >
+                  {features.cards.map((feature) => {
+                    const Icon = SERVICE_ICON_COMPONENTS[feature.icon];
+                    return (
                       <div
-                        className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
-                        style={{ background: iconChip(feature.accentColor), color: feature.accentColor }}
+                        key={feature.title}
+                        data-stagger-item
+                        className="rounded-lg border border-border bg-card p-6"
                       >
-                        <Icon width={22} height={22} />
+                        <div
+                          className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
+                          style={{ background: iconChip(feature.accentColor), color: feature.accentColor }}
+                        >
+                          <Icon width={22} height={22} />
+                        </div>
+                        <h3 className="mb-1.5 font-display text-base font-bold text-white">{feature.title}</h3>
+                        <p className="text-xs leading-[1.6] text-[#94A3B8]">{feature.description}</p>
                       </div>
-                      <h3 className="mb-1.5 font-display text-base font-bold text-white">{feature.title}</h3>
-                      <p className="text-xs leading-[1.6] text-[#94A3B8]">{feature.description}</p>
-                      <span
-                        className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold transition-transform duration-300 group-hover:translate-x-0.5"
-                        style={{ color: feature.accentColor }}
-                      >
-                        View products
-                        <span aria-hidden="true">→</span>
-                      </span>
-                    </Link>
-                  );
-                })}
-              </StaggerGroup>
+                    );
+                  })}
+                </StaggerGroup>
+
+                <Reveal className="mt-10 flex justify-center">
+                  <Link
+                    href="/products-services#nalco"
+                    data-cursor-interactive
+                    className="group inline-flex items-center gap-2 rounded-full border border-purple/40 bg-purple/10 px-7 py-3.5 text-[15px] font-semibold text-purple transition-colors hover:bg-purple/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
+                  >
+                    View all products
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </Link>
+                </Reveal>
+              </>
             ) : null}
 
             {slider && slider.images.length > 0 ? (

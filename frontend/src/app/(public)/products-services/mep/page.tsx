@@ -162,47 +162,56 @@ export default async function MepServicePage() {
             ) : null}
 
             {services && services.cards.length > 0 ? (
-              <StaggerGroup
-                as="div"
-                itemSelector="[data-stagger-item]"
-                className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2"
-              >
-                {services.cards.map((service) => {
-                  const Icon = SERVICE_ICON_COMPONENTS[service.icon];
-                  return (
-                    <Link
-                      key={service.title}
-                      href={service.href || "#"}
-                      data-stagger-item
-                      data-cursor-interactive
-                      className="group relative flex items-start gap-4 overflow-hidden rounded-[10px] border border-border bg-card px-7 py-7 transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="absolute inset-y-0 left-0 w-[3px]"
-                        style={{ background: service.accentColor }}
-                      />
+              <>
+                <StaggerGroup
+                  as="div"
+                  itemSelector="[data-stagger-item]"
+                  className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2"
+                >
+                  {services.cards.map((service) => {
+                    const Icon = SERVICE_ICON_COMPONENTS[service.icon];
+                    return (
                       <div
-                        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
-                        style={{ background: iconChip(service.accentColor), color: service.accentColor }}
+                        key={service.title}
+                        data-stagger-item
+                        className="relative flex items-start gap-4 overflow-hidden rounded-[10px] border border-border bg-card px-7 py-7"
                       >
-                        <Icon width={22} height={22} />
-                      </div>
-                      <div>
-                        <h3 className="mb-1.5 font-display text-lg font-bold text-white">{service.title}</h3>
-                        <p className="text-[15px] leading-[1.65] text-[#94A3B8]">{service.description}</p>
                         <span
-                          className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-semibold transition-transform duration-300 group-hover:translate-x-0.5"
-                          style={{ color: service.accentColor }}
+                          aria-hidden="true"
+                          className="absolute inset-y-0 left-0 w-[3px]"
+                          style={{ background: service.accentColor }}
+                        />
+                        <div
+                          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg"
+                          style={{ background: iconChip(service.accentColor), color: service.accentColor }}
                         >
-                          View products
-                          <span aria-hidden="true">→</span>
-                        </span>
+                          <Icon width={22} height={22} />
+                        </div>
+                        <div>
+                          <h3 className="mb-1.5 font-display text-lg font-bold text-white">{service.title}</h3>
+                          <p className="text-[15px] leading-[1.65] text-[#94A3B8]">{service.description}</p>
+                        </div>
                       </div>
-                    </Link>
-                  );
-                })}
-              </StaggerGroup>
+                    );
+                  })}
+                </StaggerGroup>
+
+                <Reveal className="mt-10 flex justify-center">
+                  <Link
+                    href="/products-services#mep-epc"
+                    data-cursor-interactive
+                    className="group inline-flex items-center gap-2 rounded-full border border-amber/40 bg-amber/10 px-7 py-3.5 text-[15px] font-semibold text-amber transition-colors hover:bg-amber/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
+                  >
+                    View all products
+                    <span
+                      aria-hidden="true"
+                      className="transition-transform duration-300 group-hover:translate-x-0.5"
+                    >
+                      →
+                    </span>
+                  </Link>
+                </Reveal>
+              </>
             ) : null}
 
             {slider && slider.images.length > 0 ? (

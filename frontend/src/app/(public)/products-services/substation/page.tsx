@@ -135,12 +135,10 @@ export default async function SubstationServicePage() {
               {capabilities.cards.map((card) => {
                 const Icon = SERVICE_ICON_COMPONENTS[card.icon];
                 return (
-                  <Link
+                  <div
                     key={card.title}
-                    href={card.href || "#"}
                     data-stagger-item
-                    data-cursor-interactive
-                    className="group rounded-lg border border-white/10 bg-white/[0.04] p-6 transition-colors hover:border-blue-light/40 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
+                    className="rounded-lg border border-white/10 bg-white/[0.04] p-6"
                   >
                     <div
                       className="mb-3 flex h-10 w-10 items-center justify-center rounded-lg"
@@ -150,14 +148,26 @@ export default async function SubstationServicePage() {
                     </div>
                     <h3 className="mb-1.5 font-display text-base font-bold text-white">{card.title}</h3>
                     <p className="text-xs leading-[1.6] text-[#94A3B8]">{card.description}</p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 text-[14px] font-semibold text-blue-light transition-transform duration-300 group-hover:translate-x-0.5">
-                      View products
-                      <span aria-hidden="true">→</span>
-                    </span>
-                  </Link>
+                  </div>
                 );
               })}
             </StaggerGroup>
+
+            <Reveal className="mt-10 flex justify-center">
+              <Link
+                href="/products-services#scp"
+                data-cursor-interactive
+                className="group inline-flex items-center gap-2 rounded-full border border-blue-light/40 bg-blue-light/10 px-7 py-3.5 text-[15px] font-semibold text-blue-light transition-colors hover:bg-blue-light/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-light/60 focus-visible:ring-offset-2 focus-visible:ring-offset-navy2"
+              >
+                View all products
+                <span
+                  aria-hidden="true"
+                  className="transition-transform duration-300 group-hover:translate-x-0.5"
+                >
+                  →
+                </span>
+              </Link>
+            </Reveal>
           </div>
         </section>
       ) : null}

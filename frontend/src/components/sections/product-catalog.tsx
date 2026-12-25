@@ -501,7 +501,18 @@ export function ProductCatalog({ categories }: { categories: ProductCategory[] }
       ) : (
         <div ref={resultsRef} className="flex flex-col gap-20 lg:gap-24">
           {visible.map((category) => (
-            <section key={category.id} id={category.id} aria-labelledby={`${category.id}-heading`}>
+            /* scroll-mt clears the fixed header + sticky toolbar: a bare
+               `#<categoryId>` deep link (the service pages' "View all products"
+               button) makes Next's native hash scroll jump straight to this
+               section, which — with no scroll-margin — would otherwise land its
+               heading underneath the toolbar. Matches the sub-categories below so
+               both landing paths clear the same chrome. */
+            <section
+              key={category.id}
+              id={category.id}
+              aria-labelledby={`${category.id}-heading`}
+              className="scroll-mt-[164px]"
+            >
               <div className="mb-9 border-b border-border pb-6">
                 {/* The "{n} products" tally that used to sit beside the short-name
                     badge is gone. It repeated what the toolbar above already reports
